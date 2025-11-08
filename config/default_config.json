@@ -1,0 +1,40 @@
+{
+    "network": {
+        "communication_range": 300,
+        "beacon_interval": 1.0,
+        "message_ttl": 10.0,
+        "max_retransmissions": 3,
+        "channel_bandwidth": 10
+    },
+    "vehicle": {
+        "default_speed": 60,
+        "max_speed": 120,
+        "position_update_interval": 0.1,
+        "neighbor_timeout": 3.0,
+        "message_queue_size": 100
+    },
+    "routing": {
+        "protocol": "AODV",
+        "route_timeout": 30.0,
+        "route_discovery_timeout": 5.0,
+        "max_route_hop_count": 10
+    },
+    "security": {
+        "enable_encryption": true,
+        "enable_authentication": true,
+        "key_size": 2048,
+        "certificate_validity": 365
+    },
+    "simulation": {
+        "simulation_time": 100.0,
+        "vehicle_count": 50,
+        "rsu_count": 5,
+        "scenario": "urban"
+    },
+    "logging": {
+        "level": "INFO",
+        "file": "vanet.log",
+        "console": true
+    }
+}
+
