@@ -1,0 +1,101 @@
+# Configuration file for VANET Few-Shot LLM Approach
+# Simplified configuration for 1-week timeline
+
+# Unit Training Configurations
+units:
+  traffic_flow:
+    dataset: "PEMS-BAY"  # or "METR-LA"
+    data_percent: 10  # Use 10% of data (~5k samples)
+    lookback_window: 6  # 30 minutes
+    prediction_horizon: 3  # 3 timesteps ahead
+    batch_size: 64
+    epochs: 20
+    early_stopping_patience: 5
+    learning_rate: 0.001
+    hidden_dim: 128
+    num_layers: 2
+    output_dim: 128  # Embedding dimension
+    
+  congestion:
+    dataset: "TaxiBJ"  # or "Traffic4Cast"
+    data_percent: 10  # Use 10% of data (~2.5k samples)
+    grid_size: 32  # Fixed 32x32
+    temporal_depth: 4  # 4 frames
+    batch_size: 32
+    epochs: 20
+    early_stopping_patience: 5
+    learning_rate: 0.001
+    output_dim: 128  # Embedding dimension
+    
+  anomaly:
+    dataset: "NGSIM"
+    data_percent: 15  # Use 15% of data (~7.5k trajectories)
+    sequence_length: 30  # Fixed 30 timesteps
+    batch_size: 128
+    autoencoder_epochs: 10
+    classifier_epochs: 10
+    early_stopping_patience: 3
+    learning_rate: 0.001
+    output_dim: 128  # Embedding dimension
+
+# LLM Integration Configuration
+llm:
+  # Architecture
+  tinyllama_layers: [0, 1, 2, 3]  # Layers 0-3 from TinyLlama
+  phi3_layers: [0, 1, 2, 3, 4, 5, 6, 7]  # Layers 0-7 from Phi-3-Mini
+  tinyllama_hidden_dim: 2048
+  phi3_hidden_dim: 3072
+  
+  # Training
+  epochs: 4
+  batch_size: 4
+  gradient_accumulation_steps: 8
+  effective_batch_size: 32
+  learning_rate: 5e-5
+  use_warmup: false
+  use_lora: true
+  lora_rank: 16
+  use_4bit_quantization: true
+  use_fp16: true
+  
+  # Sequence configuration
+  sequence_length: 4  # [TASK_TOKEN] [UNIT_EMB] [PAD] [PAD]
+  unit_embedding_dim: 128
+  task_token_dim: 2048
+
+# Task Heads Configuration
+task_heads:
+  traffic_flow:
+    num_nodes: 325  # PEMS-BAY default, adjust based on dataset
+    output_timesteps: 3
+    
+  congestion:
+    grid_size: 32
+    num_classes: 2  # Binary classification
+    
+  anomaly:
+    num_classes: 2  # Binary classification
+
+# Data Configuration
+data:
+  validation_split: 0.1  # 10% validation
+  test_split: 0.2  # 20% test
+  cache_embeddings: true  # Cache unit embeddings for LLM training
+  cache_format: "hdf5"  # HDF5 format for cached embeddings
+  num_workers: 2  # DataLoader workers
+
+# Paths
+paths:
+  data_dir: "./data"
+  checkpoints_dir: "./checkpoints"
+  cache_dir: "./cache"
+  logs_dir: "./logs"
+
+# Device
+device: "cuda"  # Use "cpu" if no GPU available
+
+# Kaggle-specific
+kaggle:
+  save_to_dataset: true
+  auto_save_interval: 30  # minutes
+
